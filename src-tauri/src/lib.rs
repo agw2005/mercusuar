@@ -51,6 +51,8 @@ pub fn run() {
             ledger::transactions::delete_transactions,
             ledger::investments::get_unarchived_investments,
             ledger::investments::create_investment,
+            ledger::investments::modify_investment,
+            ledger::investments::delete_investment,
             ledger::investment_lots::get_all_holdings,
             ledger::investment_lots::purchase_lot,
             habit::habit_ping,

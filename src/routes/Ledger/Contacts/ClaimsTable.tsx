@@ -1,5 +1,5 @@
 import type { Claim, Contacts } from "#/types.d.ts";
-import { formatIsoToDayMonth } from "#/libs/ISOToDateMonth.ts";
+import { ISOToDateMonth } from "#/libs/ISOToDateMonth.ts";
 
 interface ClaimsTableProps {
   claims: Claim[];
@@ -35,7 +35,7 @@ const ClaimsTable = ({ claims, contact }: ClaimsTableProps) => {
             <td>
               {claim.claim_type === "d" ? "Debt" : "Receivable"}
             </td>
-            <td>{formatIsoToDayMonth(claim.date)}</td>
+            <td>{ISOToDateMonth(claim.date)}</td>
             <td>{claim.description}</td>
             <td>{claim.value}</td>
           </tr>

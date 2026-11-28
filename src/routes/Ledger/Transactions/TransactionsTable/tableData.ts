@@ -8,7 +8,7 @@ import { transactionsAtMonth } from "#/libs/store/transactions.ts";
 import { ACCOUNT } from "#/libs/systemsId.ts";
 import { accountsInTransactions } from "#/libs/accountsInTransactions.ts";
 import { allAccounts, balances } from "#/libs/store/accounts.ts";
-import { formatIsoToDayMonth } from "#/libs/ISOToDateMonth.ts";
+import { ISOToDateMonth } from "#/libs/ISOToDateMonth.ts";
 import { startingDayLabel } from "#view/Ledger/selectedDate.ts";
 
 export const startingBalanceMap = computed<Record<number, number>>(() => {
@@ -33,7 +33,7 @@ export const dailyLedgers = computed<TransactionsAtDay[]>(() => {
   }[] = [];
 
   for (const tx of transactionsTableData.groupedByTime.value) {
-    const dayLabel = formatIsoToDayMonth(tx.date);
+    const dayLabel = ISOToDateMonth(tx.date);
     let currentDay = days[days.length - 1];
 
     if (!currentDay || currentDay.dayLabel !== dayLabel) {

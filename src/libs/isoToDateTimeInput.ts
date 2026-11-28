@@ -1,4 +1,4 @@
-export const isoToDateTimeInput = (date: Date) => {
+export const ISOToDateTimeInput = (date: Date) => {
   return date
     .toISOString()
     .slice(0, 16);

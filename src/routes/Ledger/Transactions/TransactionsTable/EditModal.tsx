@@ -6,7 +6,7 @@ import { allAccounts } from "#/libs/store/accounts.ts";
 import { allClaims, unarchivedContacts } from "#/libs/store/contacts.ts";
 import { ACCOUNT } from "#/libs/systemsId.ts";
 import handleSubmit from "#view/Ledger/handleSubmit.ts";
-import { isoToDateTimeInput } from "#/libs/isoToDateTimeInput.ts";
+import { ISOToDateTimeInput } from "#/libs/ISOToDateTimeInput.ts";
 
 interface EditModalProps {
   modalRef: RefObject<HTMLDialogElement>;
@@ -56,7 +56,7 @@ const EditModal = ({ modalRef, transaction, onClose }: EditModalProps) => {
                 type="datetime-local"
                 step="1"
                 id="edit_tx_datetime_display"
-                value={isoToDateTimeInput(
+                value={ISOToDateTimeInput(
                   new Date(transaction.date),
                 )}
                 readOnly

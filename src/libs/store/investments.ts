@@ -31,4 +31,19 @@ export const investmentsQuery = {
       currentBid,
       lastUpdated,
     }),
+  patch: (
+    data:
+      & { id: number }
+      & Partial<
+        Pick<
+          Investments,
+          | "fund_type_id"
+          | "name"
+          | "unit"
+          | "current_bid"
+          | "last_updated"
+        >
+      >,
+  ) => invoke<number>("modify_investment", { data }),
+  delete: (id: number) => invoke<number>("delete_investment", { id }),
 };

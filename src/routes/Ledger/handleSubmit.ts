@@ -18,6 +18,7 @@ import type {
   Accounts,
   Categories,
   Contacts,
+  Investments,
 } from "#/types.d.ts";
 import {
   refetchTransactionsAtMonth,
@@ -445,6 +446,79 @@ const handleSubmit = async (e: SubmitEvent) => {
       await refetchTransactionsAtMonth(month, year);
       await refetchBalances(month, year);
       await refetchClaims();
+
+      form.closest("dialog")?.close();
+      break;
+    }
+    case "edit_asset": {
+      const id = Number(formData.get("edit_asset_id"));
+      const isSave = Boolean(formData.get("edit_asset_save"));
+
+      if (!isSave) {
+        if (id) await investmentsQuery.delete(id);
+        await refetchInvestments();
+        form.closest("dialog")?.close();
+        break;
+      }
+
+      const oldFundType = Number(
+        formData.get("edit_asset_initial_fund_type_id"),
+      );
+      const newFundType = Number(formData.get("edit_asset_new_fund_type_id"));
+
+      const oldName = formData.get("edit_asset_initial_name")?.toString()
+        .trim() ?? "";
+      const newName = formData.get("edit_asset_new_name")?.toString().trim() ??
+        "";
+
+      const oldUnit = formData.get("edit_asset_initial_unit")?.toString()
+        .trim() ?? "";
+      const newUnit = formData.get("edit_asset_new_unit")?.toString().trim() ??
+        "";
+
+      const oldCurrentBid = Number(
+        formData.get("edit_asset_initial_current_bid"),
+      );
+      const newCurrentBid = Number(formData.get("edit_asset_new_current_bid"));
+
+      const updates: Partial<
+        Pick<
+          Investments,
+          | "fund_type_id"
+          | "name"
+          | "unit"
+          | "current_bid"
+          | "last_updated"
+        >
+      > = {};
+
+      if (newFundType && newFundType !== oldFundType) {
+        updates.fund_type_id = newFundType;
+      }
+
+      if (newName && newName !== oldName) {
+        updates.name = newName;
+      }
+
+      if (newUnit && newUnit !== oldUnit) {
+        updates.unit = newUnit;
+      }
+
+      if (newCurrentBid && newCurrentBid !== oldCurrentBid) {
+        updates.current_bid = newCurrentBid;
+      }
+
+      if (Object.keys(updates).length === 0) {
+        console.log("No changes detected.");
+      } else {
+        updates.last_updated = new Date().toISOString();
+
+        const data = { id, ...updates };
+
+        await investmentsQuery.patch(data);
+
+        await refetchInvestments();
+      }
 
       form.closest("dialog")?.close();
       break;

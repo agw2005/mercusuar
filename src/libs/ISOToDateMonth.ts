@@ -1,4 +1,4 @@
-export const formatIsoToDayMonth = (
+export const ISOToDateMonth = (
   isoString: string,
   timeZone = "UTC",
 ): string => {

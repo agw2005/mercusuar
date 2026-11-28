@@ -11,7 +11,7 @@ import { allAccounts } from "#/libs/store/accounts.ts";
 import { ACCOUNT } from "#/libs/systemsId.ts";
 import { unarchivedContacts } from "#/libs/store/contacts.ts";
 import { selectedDate } from "#view/Ledger/selectedDate.ts";
-import { isoToDateTimeInput } from "#/libs/isoToDateTimeInput.ts";
+import { ISOToDateTimeInput } from "../../../../libs/ISOToDateTimeInput.ts";
 
 const NewTransactions = () => {
   return (
@@ -178,7 +178,7 @@ const NewTransactions = () => {
           Date
           <input
             required
-            defaultValue={isoToDateTimeInput(new Date())}
+            defaultValue={ISOToDateTimeInput(new Date())}
             type="datetime-local"
             name="transaction_date"
             id="transaction_date_element"

@@ -1,4 +1,4 @@
-import { formatIsoToDayMonth } from "#/libs/ISOToDateMonth.ts";
+import { ISOToDateMonth } from "#/libs/ISOToDateMonth.ts";
 import { allHeldLots } from "#/libs/store/investmentLots.ts";
 import { unarchivedInvestments } from "#/libs/store/investments.ts";
 import { useComputed, useSignal } from "@preact/signals";
@@ -78,7 +78,7 @@ const ManageLots = () => {
                               }}
                             />
                             {lot.remaining_quantity}/{lot
-                              .initial_quantity} unit [{formatIsoToDayMonth(
+                              .initial_quantity} unit [{ISOToDateMonth(
                                 lot.purchased_at,
                               )}: {lot.unit_cost}/unit]
                           </label>
