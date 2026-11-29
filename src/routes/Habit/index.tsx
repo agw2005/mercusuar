@@ -1,13 +1,14 @@
 import GenericForm from "#/components/GenericForm.tsx";
-import { useSignal } from "@preact/signals";
 import { placeholder } from "#/libs/placeholder.ts";
 import handleSubmit from "#view/Habit/handleSubmit.ts";
 import Layout from "#/components/Layout.tsx";
+import { useSignal } from "@preact/signals";
+import { useRef } from "preact/hooks";
 
 const Habit = () => {
-  const newHabitPositive = useSignal(true);
-  const newHabitStackable = useSignal(true);
-  const newTrackerHabitStackable = useSignal(false);
+  const stackable = useSignal(false);
+  const goodHabit = useSignal(true);
+  const outputRef = useRef<HTMLInputElement>(null);
 
   return (
     <Layout name={`Habit`}>
@@ -22,62 +23,79 @@ const Habit = () => {
               type="text"
               name="habit_name"
               id="habit_name_element"
+              required
             />
           </label>
-          <input
-            type="hidden"
-            name="habit_positive"
-            id="habit_positive_element"
-            value={Number(newHabitPositive.value)}
-          />
-          <button
-            type="button"
-            onClick={() => {
-              newHabitPositive.value = !newHabitPositive
-                .value;
-            }}
-          >
-            {newHabitPositive.value ? `Good Habit` : `Bad Habit`}
-          </button>
-          <input
-            type="hidden"
-            name="habit_stackable"
-            id="habit_stackable_element"
-            value={Number(newHabitStackable.value)}
-          />
-          <button
-            type="button"
-            onClick={() => {
-              newHabitStackable.value = !newHabitStackable
-                .value;
-            }}
-          >
-            {newHabitStackable.value ? `Stackable` : `Not stackable`}
-          </button>
-          <label htmlFor="habit_metric_element">
-            Metric
-            <input
-              type="text"
-              name="habit_metric"
-              id="habit_metric_element"
-            />
+
+          <label htmlFor="habit_positive_element">
+            Good Habit
+            <select
+              name="habit_positive"
+              id="habit_positive_element"
+              onChange={(e) => {
+                if (outputRef.current) {
+                  outputRef.current.value = "";
+                }
+                goodHabit.value = Boolean(e.currentTarget.value);
+              }}
+            >
+              <option value="a" selected={goodHabit.value}>Yes</option>
+              <option value="" selected={!goodHabit.value}>No</option>
+            </select>
           </label>
-          <label htmlFor="habit_quantity_element">
-            Quantity
-            <input
-              type="number"
-              step="any"
-              name="habit_quantity"
-              id="habit_quantity_element"
-            />
+
+          <label htmlFor="habit_stackable_element">
+            Stackable
+            <select
+              name="habit_stackable"
+              id="habit_stackable_element"
+              onChange={(e) => stackable.value = Boolean(e.currentTarget.value)}
+            >
+              <option value="" selected={!stackable.value}>No</option>
+              <option value="a" selected={stackable.value}>Yes</option>
+            </select>
           </label>
+
+          {stackable.value && (
+            <fieldset>
+              <legend>Unit</legend>
+
+              <label htmlFor="habit_quantity_element">
+                Quantity
+                <input
+                  type="number"
+                  step="any"
+                  min={0.001}
+                  name="habit_quantity"
+                  id="habit_quantity_element"
+                  required
+                />
+              </label>
+
+              <label htmlFor="habit_metric_element">
+                Metric
+                <input
+                  type="text"
+                  name="habit_metric"
+                  id="habit_metric_element"
+                  placeholder="Ex: minute"
+                  required
+                />
+              </label>
+            </fieldset>
+          )}
+
           <label htmlFor="habit_output_element">
             Output
             <input
+              ref={outputRef}
               type="number"
               step="any"
+              min={goodHabit.value ? 0.001 : Number.MIN_SAFE_INTEGER}
+              max={goodHabit.value ? Number.MAX_SAFE_INTEGER : -0.001}
               name="habit_output"
               id="habit_output_element"
+              required
             />
           </label>
         </GenericForm>
@@ -95,13 +113,6 @@ const Habit = () => {
             <select
               name="tracker_habit"
               id="tracker_habit_element"
-              onChange={(e) => {
-                const habitIndex = Number(
-                  e.currentTarget.value,
-                );
-                newTrackerHabitStackable.value = placeholder.habits[habitIndex]
-                  .stackable;
-              }}
             >
               {placeholder.habits.map((habit, i) => {
                 return (
@@ -115,17 +126,6 @@ const Habit = () => {
               })}
             </select>
           </label>
-          {newTrackerHabitStackable.value && (
-            <label htmlFor="tracker_quantity_element">
-              Quantity
-              <input
-                type="number"
-                step="any"
-                name="tracker_quantity"
-                id="tracker_quantity_element"
-              />
-            </label>
-          )}
           <label htmlFor="tracker_description_element">
             Description
             <textarea

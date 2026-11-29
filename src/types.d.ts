@@ -92,7 +92,7 @@ export interface Investment_Sales {
   sold_at: string;
 }
 
-// Custom types
+// Custom types for Ledger
 
 export interface AccountChange {
   accountId: number;
@@ -151,4 +151,16 @@ export interface UnrealizedPL {
   fifo: number;
   lifo: number;
   mean: number;
+}
+
+// Habits
+export interface Habits {
+  id: number;
+  name: string;
+  positive: boolean;
+  stackable: boolean;
+  metric: string | null;
+  quantity: number | null;
+  output: number;
+  archived: boolean;
 }

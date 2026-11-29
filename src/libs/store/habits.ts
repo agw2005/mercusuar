@@ -1,0 +1,20 @@
+import { signal } from "@preact/signals";
+import type { Habits } from "#/types.d.ts";
+import { invoke } from "@tauri-apps/api/core";
+
+export const allHabits = signal<Habits[]>([]);
+
+export const refetchAllHabits = async () => {
+    try {
+        allHabits.value = await habitsQuery.get.all();
+    } catch (error) {
+        console.error("Failed to fetch all habits:", error);
+    }
+};
+
+export const habitsQuery = {
+    get: {
+        all: () => invoke<Habits[]>("get_all_habits"),
+    },
+    post: (name: string) => invoke<number>("create_habit", { name }),
+};

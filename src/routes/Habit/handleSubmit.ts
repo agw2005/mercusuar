@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-const handleSubmit = (e: SubmitEvent) => {
+const handleSubmit = async (e: SubmitEvent) => {
   e.preventDefault();
   const form = e.currentTarget as HTMLFormElement;
   const formData = new FormData(form);
@@ -10,15 +10,10 @@ const handleSubmit = (e: SubmitEvent) => {
     case "habit":
       {
         const name = String(formData.get("habit_name") ?? "").trim();
-        const positive = Boolean(
-          Number(formData.get("habit_positive")),
-        );
-        const stackable = Boolean(
-          Number(formData.get("habit_stackable")),
-        );
-        const rawMetric = String(formData.get("habit_metric") ?? "")
-          .trim();
+        const positive = Boolean(formData.get("habit_positive"));
+        const stackable = Boolean(formData.get("habit_stackable"));
         const rawQuantity = Number(formData.get("habit_quantity"));
+        const rawMetric = String(formData.get("habit_metric") ?? "").trim();
         const output = Number(formData.get("habit_output"));
 
         const metric = !stackable ? null : rawMetric;
