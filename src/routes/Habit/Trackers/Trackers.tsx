@@ -7,6 +7,7 @@ import handleSubmit from "#view/Habit/handleSubmit.ts";
 import { selectedDate, selectedMonthRange } from "#view/Habit/selectedDate.ts";
 import { trackersAtMonth } from "#/libs/store/trackers.ts";
 import type { Habits } from "#/types.d.ts";
+import { ISOToDateTimeInput } from "#/libs/ISOToDateTimeInput.ts";
 
 const STARTING_CREDIT = 25;
 
@@ -152,6 +153,17 @@ const Trackers = () => {
                     <textarea
                         name="tracker_description"
                         id="tracker_description_element"
+                    />
+                </label>
+
+                <label htmlFor="tracker_date_element">
+                    Date
+                    <input
+                        type="datetime-local"
+                        name="tracker_date"
+                        id="tracker_date_element"
+                        required
+                        defaultValue={ISOToDateTimeInput(new Date())}
                     />
                 </label>
             </GenericForm>

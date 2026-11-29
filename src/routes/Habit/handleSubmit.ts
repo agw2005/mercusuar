@@ -43,13 +43,13 @@ const handleSubmit = async (e: SubmitEvent) => {
         const habitId = Number(formData.get("tracker_habit"));
         const rawQuantity = formData.get("tracker_quantity");
         const rawDescription = formData.get("tracker_description");
+        const rawDate = formData.get("tracker_date");
 
         const quantity = !rawQuantity ? null : Number(rawQuantity);
         const description = !rawDescription ? null : rawDescription
           .toString()
           .trim();
-
-        const date = new Date().toISOString();
+        const date = !rawDate ? String(rawDate) : new Date().toISOString();
 
         const data = {
           habitId,
