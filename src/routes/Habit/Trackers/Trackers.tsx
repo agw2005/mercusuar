@@ -57,38 +57,46 @@ const Trackers = () => {
             <h2>Trackers</h2>
             <DatePicker signal={selectedDate} />
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Action</th>
-                        <th>Quantity</th>
-                        <th>Yield</th>
-                        <th>Credit</th>
-                        <th>Description</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>{ISOToDateMonth(selectedMonthRange.value[0])}</td>
-                        <td>Starting Credit</td>
-                        <td></td>
-                        <td>{STARTING_CREDIT}</td>
-                        <td>{STARTING_CREDIT}</td>
-                        <td></td>
-                    </tr>
-                    {trackerRows.value.map((row) => (
-                        <tr key={row.id}>
-                            <td>{row.date}</td>
-                            <td>{row.action}</td>
-                            <td>{row.quantity ?? ""}</td>
-                            <td>{row.rowYield}</td>
-                            <td>{row.credit}</td>
-                            <td>{row.description ?? ""}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+            {trackerRows.value.length > 0
+                ? (
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Action</th>
+                                <th>Quantity</th>
+                                <th>Yield</th>
+                                <th>Credit</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    {ISOToDateMonth(
+                                        selectedMonthRange.value[0],
+                                    )}
+                                </td>
+                                <td>Starting Credit</td>
+                                <td></td>
+                                <td>{STARTING_CREDIT}</td>
+                                <td>{STARTING_CREDIT}</td>
+                                <td></td>
+                            </tr>
+                            {trackerRows.value.map((row) => (
+                                <tr key={row.id}>
+                                    <td>{row.date}</td>
+                                    <td>{row.action}</td>
+                                    <td>{row.quantity ?? ""}</td>
+                                    <td>{row.rowYield}</td>
+                                    <td>{row.credit}</td>
+                                    <td>{row.description ?? ""}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )
+                : <h3>No logged habits for this month.</h3>}
 
             <GenericForm
                 options={{
