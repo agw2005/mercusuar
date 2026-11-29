@@ -45,4 +45,12 @@ export const investmentLotsQuery = {
       sourceAccount,
       sourceContact,
     }),
+  sell: (data: {
+    investmentId: number;
+    quantity: number;
+    proceeds: number;
+    currentBid: number;
+    destAccountId: number;
+    timestamp: string;
+  }) => invoke<number[]>("sell_lots", { data }),
 };

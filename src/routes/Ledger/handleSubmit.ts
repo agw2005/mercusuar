@@ -31,9 +31,10 @@ import {
 import {
   investmentLotsQuery,
   refetchInvestmentLots,
+  refetchLotHistory,
 } from "#/libs/store/investmentLots.ts";
 import { ACCOUNT, CATEGORY } from "#/libs/systemsId.ts";
-import { selectedDate } from "./selectedDate.ts";
+import { selectedDate } from "#view/Ledger/selectedDate.ts";
 
 const handleSubmit = async (e: SubmitEvent) => {
   const submitter = e.submitter as
@@ -531,16 +532,21 @@ const handleSubmit = async (e: SubmitEvent) => {
       const investmentId = Number(formData.get("sell_lot_asset"));
       const timestamp = new Date().toISOString();
 
-      const data = {
+      await investmentLotsQuery.sell({
         currentBid,
         proceeds,
         quantity,
         destAccountId,
         investmentId,
         timestamp,
-      };
+      });
 
-      console.log(data);
+      const [year, month] = selectedDate.value.split("-").map(Number);
+      await refetchTransactionsAtMonth(month, year);
+      await refetchBalances(month, year);
+      await refetchInvestmentLots();
+      await refetchLotHistory(investmentId);
+      await refetchInvestments();
       break;
     }
     default:
