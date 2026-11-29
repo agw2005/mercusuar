@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
@@ -21,6 +23,12 @@ pub struct CreateTrackerInput {
     pub description: Option<String>,
 }
 
+#[derive(Debug, sqlx::FromRow)]
+struct HabitTotalRow {
+    habit_id: i64,
+    total: f64,
+}
+
 #[tauri::command]
 pub async fn get_trackers_at_month(
     state: State<'_, DbState>,
@@ -38,6 +46,27 @@ pub async fn get_trackers_at_month(
     .fetch_all(&state.pool)
     .await
     .map_err(|e| format!("Failed to fetch trackers: {e}"))
+}
+
+#[tauri::command]
+pub async fn get_weekly_habit_totals(
+    state: State<'_, DbState>,
+    start: String,
+    end: String,
+) -> Result<HashMap<i64, f64>, String> {
+    let rows = sqlx::query_as::<_, HabitTotalRow>(
+        "SELECT habit_id, CAST(SUM(COALESCE(quantity, 1.0)) AS REAL) AS total
+         FROM Trackers
+         WHERE date >= ? AND date <= ?
+         GROUP BY habit_id",
+    )
+    .bind(start)
+    .bind(end)
+    .fetch_all(&state.pool)
+    .await
+    .map_err(|e| format!("Failed to fetch weekly habit totals: {e}"))?;
+
+    Ok(rows.into_iter().map(|r| (r.habit_id, r.total)).collect())
 }
 
 #[tauri::command]

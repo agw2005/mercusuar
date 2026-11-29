@@ -1,5 +1,6 @@
 import { allHabits } from "#/libs/store/habits.ts";
-import { selectedDate } from "../selectedDate";
+import { trackersAtMonth, weeklyHabitTotals } from "#/libs/store/trackers.ts";
+import { mean, median, total } from "#view/Habit/Habits/statistics.ts";
 
 const HabitsTable = () => {
     return (
@@ -8,13 +9,13 @@ const HabitsTable = () => {
                 <tr>
                     <th rowSpan={2}>Habit</th>
                     <th rowSpan={2}>Output</th>
-                    <th colSpan={4}>In {selectedDate}</th>
+                    <th colSpan={3}>This month</th>
+                    <th rowSpan={2}>This week total</th>
                 </tr>
                 <tr>
                     <th>Total</th>
                     <th>Mean</th>
                     <th>Median</th>
-                    <th>This week total</th>
                 </tr>
             </thead>
             <tbody>
@@ -36,6 +37,10 @@ const HabitsTable = () => {
                                         : ``} {h.name}
                                 </td>
                                 <td>{h.output}</td>
+                                <td>{total(trackersAtMonth.value, h.id)}</td>
+                                <td>{mean(trackersAtMonth.value, h.id)}</td>
+                                <td>{median(trackersAtMonth.value, h.id)}</td>
+                                <td>{weeklyHabitTotals.value[h.id] ?? 0}</td>
                             </tr>
                         );
                     })}

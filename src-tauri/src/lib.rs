@@ -60,6 +60,7 @@ pub fn run() {
             habit::habits::get_all_habits,
             habit::habits::create_habit,
             habit::trackers::get_trackers_at_month,
+            habit::trackers::get_weekly_habit_totals,
             habit::trackers::create_tracker,
             health::health_ping
         ])

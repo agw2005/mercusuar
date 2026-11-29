@@ -1,6 +1,7 @@
 import { habitsQuery, refetchAllHabits } from "#/libs/store/habits.ts";
 import {
   refetchTrackersAtMonth,
+  refetchWeeklyHabitTotals,
   trackersQuery,
 } from "#/libs/store/trackers.ts";
 import { selectedMonthRange } from "./selectedDate";
@@ -60,6 +61,7 @@ const handleSubmit = async (e: SubmitEvent) => {
         const [start, end] = selectedMonthRange.value;
         await trackersQuery.post(data);
         await refetchTrackersAtMonth(start, end);
+        await refetchWeeklyHabitTotals();
       }
       break;
     default:
