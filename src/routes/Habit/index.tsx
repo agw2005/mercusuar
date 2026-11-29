@@ -1,21 +1,64 @@
 import GenericForm from "#/components/GenericForm.tsx";
-import { placeholder } from "#/libs/placeholder.ts";
 import handleSubmit from "#view/Habit/handleSubmit.ts";
 import Layout from "#/components/Layout.tsx";
 import { useSignal } from "@preact/signals";
-import { useRef } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
+import { allHabits, refetchAllHabits } from "#/libs/store/habits.ts";
 
 const Habit = () => {
   const stackable = useSignal(false);
   const goodHabit = useSignal(true);
   const outputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    refetchAllHabits();
+  }, []);
+
   return (
     <Layout name={`Habit`}>
       <section>
         <h2>Habits</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Habit</th>
+              <th>Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            {allHabits.value
+              .filter((h) => !h.archived)
+              .sort((a, b) => {
+                return (
+                  Number(b.positive) - Number(a.positive) ||
+                  Number(a.stackable) - Number(b.stackable) ||
+                  b.output - a.output
+                );
+              })
+              .map((h) => {
+                return (
+                  <tr>
+                    <td>
+                      {h.stackable ? `(${h.metric} ${h.quantity})` : ``}{" "}
+                      {h.name}
+                    </td>
+                    <td>{h.output}</td>
+                  </tr>
+                );
+              })}
+          </tbody>
+        </table>
+
         <GenericForm
-          options={{ formName: "habit", onSubmit: handleSubmit }}
+          options={{
+            formName: "habit",
+            onSubmit: async (...args) => {
+              await handleSubmit(...args);
+              stackable.value = false;
+              goodHabit.value = true;
+            },
+          }}
         >
           <label htmlFor="habit_name_element">
             Name
@@ -114,16 +157,23 @@ const Habit = () => {
               name="tracker_habit"
               id="tracker_habit_element"
             >
-              {placeholder.habits.map((habit, i) => {
-                return (
-                  <option key={i} value={i}>
-                    {habit.stackable
-                      ? `(${habit.quantity} ${habit.metric}) `
-                      : ``}
-                    {habit.name}
-                  </option>
-                );
-              })}
+              {allHabits.value
+                .filter((h) => !h.archived)
+                .sort((a, b) => {
+                  return (
+                    Number(b.positive) - Number(a.positive) ||
+                    Number(a.stackable) - Number(b.stackable) ||
+                    b.output - a.output
+                  );
+                })
+                .map((h) => {
+                  return (
+                    <option key={h.id} value={h.id}>
+                      {h.stackable ? `(${h.quantity} ${h.metric}) ` : ``}
+                      {h.name}
+                    </option>
+                  );
+                })}
             </select>
           </label>
           <label htmlFor="tracker_description_element">

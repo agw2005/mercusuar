@@ -16,5 +16,12 @@ export const habitsQuery = {
     get: {
         all: () => invoke<Habits[]>("get_all_habits"),
     },
-    post: (name: string) => invoke<number>("create_habit", { name }),
+    post: (data: {
+        name: string;
+        positive: boolean;
+        stackable: boolean;
+        metric: string | null;
+        quantity: number | null;
+        output: number;
+    }) => invoke<number>("create_habit", { data }),
 };

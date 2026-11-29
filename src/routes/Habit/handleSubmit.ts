@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { habitsQuery, refetchAllHabits } from "#/libs/store/habits.ts";
 
 const handleSubmit = async (e: SubmitEvent) => {
   e.preventDefault();
@@ -19,17 +19,17 @@ const handleSubmit = async (e: SubmitEvent) => {
         const metric = !stackable ? null : rawMetric;
         const quantity = !stackable ? null : rawQuantity;
 
-        console.log({
-          form: formType,
-          data: {
-            name,
-            positive,
-            stackable,
-            metric,
-            quantity,
-            output,
-          },
-        });
+        const data = {
+          name,
+          positive,
+          stackable,
+          metric,
+          quantity,
+          output,
+        };
+
+        await habitsQuery.post(data);
+        await refetchAllHabits();
       }
       break;
     case "tracker":
@@ -57,7 +57,6 @@ const handleSubmit = async (e: SubmitEvent) => {
       console.error("No form of that name exists.");
   }
 
-  invoke("habit_ping");
   form.reset();
 };
 
