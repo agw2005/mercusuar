@@ -22,12 +22,19 @@ pub struct CreateTrackerInput {
 }
 
 #[tauri::command]
-pub async fn get_all_trackers(state: State<'_, DbState>) -> Result<Vec<Tracker>, String> {
+pub async fn get_trackers_at_month(
+    state: State<'_, DbState>,
+    start: String,
+    end: String,
+) -> Result<Vec<Tracker>, String> {
     sqlx::query_as::<_, Tracker>(
         "SELECT id, habit_id, date, quantity, description
          FROM Trackers
-         ORDER BY date ASC",
+         WHERE date >= ? AND date < ?
+         ORDER BY date ASC, id ASC",
     )
+    .bind(start)
+    .bind(end)
     .fetch_all(&state.pool)
     .await
     .map_err(|e| format!("Failed to fetch trackers: {e}"))

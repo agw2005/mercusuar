@@ -5,7 +5,7 @@ import { ISOToDateMonth } from "#/libs/ISOToDateMonth.ts";
 import { allHabits } from "#/libs/store/habits.ts";
 import handleSubmit from "#view/Habit/handleSubmit.ts";
 import { selectedDate, selectedMonthRange } from "#view/Habit/selectedDate.ts";
-import { allTrackers } from "#/libs/store/trackers.ts";
+import { trackersAtMonth } from "#/libs/store/trackers.ts";
 import type { Habits } from "#/types.d.ts";
 
 const STARTING_CREDIT = 25;
@@ -14,18 +14,13 @@ const Trackers = () => {
     const trackerHabit = useSignal<Habits | null>(null);
 
     const trackerRows = useComputed(() => {
-        const [start, end] = selectedMonthRange.value;
         const habitMap = new Map<number, Habits>(
             allHabits.value.map((h) => [h.id, h]),
         );
 
         let runningCredit = STARTING_CREDIT;
 
-        const filtered = allTrackers.value
-            .filter((t) => t.date >= start && t.date < end)
-            .sort((a, b) => a.date.localeCompare(b.date));
-
-        return filtered.map((t) => {
+        return trackersAtMonth.value.map((t) => {
             const habit = habitMap.get(t.habit_id);
 
             const rowYield = habit

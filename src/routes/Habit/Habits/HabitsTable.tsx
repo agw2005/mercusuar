@@ -1,12 +1,20 @@
 import { allHabits } from "#/libs/store/habits.ts";
+import { selectedDate } from "../selectedDate";
 
 const HabitsTable = () => {
     return (
         <table>
             <thead>
                 <tr>
-                    <th>Habit</th>
-                    <th>Output</th>
+                    <th rowSpan={2}>Habit</th>
+                    <th rowSpan={2}>Output</th>
+                    <th colSpan={4}>In {selectedDate}</th>
+                </tr>
+                <tr>
+                    <th>Total</th>
+                    <th>Mean</th>
+                    <th>Median</th>
+                    <th>This week total</th>
                 </tr>
             </thead>
             <tbody>

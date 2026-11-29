@@ -1,5 +1,9 @@
 import { habitsQuery, refetchAllHabits } from "#/libs/store/habits.ts";
-import { refetchAllTrackers, trackersQuery } from "#/libs/store/trackers.ts";
+import {
+  refetchTrackersAtMonth,
+  trackersQuery,
+} from "#/libs/store/trackers.ts";
+import { selectedMonthRange } from "./selectedDate";
 
 const handleSubmit = async (e: SubmitEvent) => {
   e.preventDefault();
@@ -53,8 +57,9 @@ const handleSubmit = async (e: SubmitEvent) => {
           date,
         };
 
+        const [start, end] = selectedMonthRange.value;
         await trackersQuery.post(data);
-        await refetchAllTrackers();
+        await refetchTrackersAtMonth(start, end);
       }
       break;
     default:
