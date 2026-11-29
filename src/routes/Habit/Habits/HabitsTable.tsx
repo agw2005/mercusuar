@@ -10,7 +10,7 @@ const HabitsTable = () => {
                     <th rowSpan={2}>Habit</th>
                     <th rowSpan={2}>Output</th>
                     <th colSpan={3}>This month</th>
-                    <th rowSpan={2}>This week total</th>
+                    <th rowSpan={2}>7-days Total</th>
                 </tr>
                 <tr>
                     <th>Total</th>
