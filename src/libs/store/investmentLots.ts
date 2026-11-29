@@ -1,8 +1,9 @@
 import { signal } from "@preact/signals";
-import type { Investment_Lots } from "#/types.d.ts";
+import type { Investment_Lots, LotFlow } from "#/types.d.ts";
 import { invoke } from "@tauri-apps/api/core";
 
 export const allHeldLots = signal<Investment_Lots[]>([]);
+export const allLotHistory = signal<LotFlow[]>([]);
 
 export const refetchInvestmentLots = async () => {
   try {
@@ -13,9 +14,20 @@ export const refetchInvestmentLots = async () => {
   }
 };
 
+export const refetchLotHistory = async (id: number) => {
+  try {
+    allLotHistory.value = await investmentLotsQuery.get
+      .history(id);
+  } catch (error) {
+    console.error("Failed to fetch lots history:", error);
+  }
+};
+
 export const investmentLotsQuery = {
   get: {
     all: () => invoke<Investment_Lots[]>("get_all_holdings"),
+    history: (investmentId: number) =>
+      invoke<LotFlow[]>("get_investment_history", { investmentId }),
   },
   post: (
     investmentId: number,

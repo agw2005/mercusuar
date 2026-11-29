@@ -132,3 +132,23 @@ export interface Claim {
   description: string;
   value: number;
 }
+
+export interface LotFlow {
+  type: "s" | "b";
+  id: number;
+  transaction_id: number;
+  date: string;
+  quantity: number;
+  unit_cost: number;
+}
+
+export interface LotFlowSnapshot {
+  quantity: number;
+  unit_cost: number;
+}
+
+export interface UnrealizedPL {
+  fifo: number;
+  lifo: number;
+  mean: number;
+}

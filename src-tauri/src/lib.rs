@@ -55,6 +55,7 @@ pub fn run() {
             ledger::investments::delete_investment,
             ledger::investment_lots::get_all_holdings,
             ledger::investment_lots::purchase_lot,
+            ledger::investment_lots::get_investment_history,
             habit::habit_ping,
             health::health_ping
         ])

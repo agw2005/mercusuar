@@ -523,6 +523,26 @@ const handleSubmit = async (e: SubmitEvent) => {
       form.closest("dialog")?.close();
       break;
     }
+    case "sell_lot": {
+      const currentBid = Number(formData.get("sell_lot_current_bid"));
+      const proceeds = Number(formData.get("sell_lot_proceeds"));
+      const quantity = Number(formData.get("sell_lot_quantity"));
+      const destAccountId = Number(formData.get("sell_lot_account"));
+      const investmentId = Number(formData.get("sell_lot_asset"));
+      const timestamp = new Date().toISOString();
+
+      const data = {
+        currentBid,
+        proceeds,
+        quantity,
+        destAccountId,
+        investmentId,
+        timestamp,
+      };
+
+      console.log(data);
+      break;
+    }
     default:
       console.error("No form of that name exists.");
   }

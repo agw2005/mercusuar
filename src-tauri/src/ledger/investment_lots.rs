@@ -26,6 +26,18 @@ struct AssetSnapshot {
     current_bid: f64,
 }
 
+#[derive(Debug, Serialize, sqlx::FromRow)]
+pub struct InvestmentHistoryEntry {
+    pub id: i64,
+    #[serde(rename = "type")]
+    #[sqlx(rename = "type")]
+    pub entry_type: String,
+    pub transaction_id: i64,
+    pub date: String,
+    pub quantity: f64,
+    pub unit_cost: f64,
+}
+
 #[tauri::command]
 pub async fn get_all_holdings(
     state: State<'_, DbState>,
@@ -191,4 +203,42 @@ pub async fn purchase_lot(
         .map_err(|e| format!("Failed to commit lot purchase: {e}"))?;
 
     Ok(lot_id)
+}
+
+#[tauri::command]
+pub async fn get_investment_history(
+    state: State<'_, DbState>,
+    investment_id: i64,
+) -> Result<Vec<InvestmentHistoryEntry>, String> {
+    sqlx::query_as::<_, InvestmentHistoryEntry>(
+        "SELECT
+            id,
+            'b' AS type,
+            purchased_at AS date,
+            buy_transaction_id AS transaction_id,
+            CAST(initial_quantity AS REAL) AS quantity,
+            CAST(unit_cost AS REAL) AS unit_cost
+         FROM Investment_Lots
+         WHERE investment_id = ?
+
+         UNION ALL
+
+         SELECT
+            s.id,
+            's' AS type,
+            s.sold_at AS date,
+            proceeds_transaction_id AS transaction_id,
+            CAST(s.quantity_sold AS REAL) AS quantity,
+            CAST(s.unit_price AS REAL) AS unit_cost
+         FROM Investment_Sales s
+         JOIN Investment_Lots l ON s.lot_id = l.id
+         WHERE l.investment_id = ?
+
+         ORDER BY date ASC, id DESC",
+    )
+    .bind(investment_id)
+    .bind(investment_id)
+    .fetch_all(&state.pool)
+    .await
+    .map_err(|e| format!("Failed to fetch investment history for asset {investment_id}: {e}"))
 }
