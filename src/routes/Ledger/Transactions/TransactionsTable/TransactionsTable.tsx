@@ -1,7 +1,6 @@
 import { allCategories } from "#/libs/store/categories.ts";
 import { transactionsAtMonth } from "#/libs/store/transactions.ts";
 import { ACCOUNT, CATEGORY } from "#/libs/systemsId.ts";
-import DatePicker from "./DatePicker.tsx";
 import TableHead from "./TableHead.tsx";
 import RowBalance from "./RowBalance.tsx";
 import RowStartOfMonthBalance from "./RowStartOfMonthBalance.tsx";
@@ -14,6 +13,8 @@ import { useRef } from "preact/hooks";
 import { useSignal } from "@preact/signals";
 import type { TransactionByTime } from "#/types.d.ts";
 import EditModal from "./EditModal.tsx";
+import DatePicker from "#/components/DatePicker.tsx";
+import { selectedDate } from "#view/Ledger/selectedDate.ts";
 
 const TransactionsTable = () => {
   const modal = useRef<HTMLDialogElement>(null);
@@ -21,7 +22,7 @@ const TransactionsTable = () => {
 
   return (
     <section>
-      <DatePicker />
+      <DatePicker signal={selectedDate} />
       {transactionsAtMonth.value.length === 0
         ? <h3>No transaction at this month and year.</h3>
         : (

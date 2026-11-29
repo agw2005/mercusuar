@@ -1,4 +1,5 @@
 import { habitsQuery, refetchAllHabits } from "#/libs/store/habits.ts";
+import { refetchAllTrackers, trackersQuery } from "#/libs/store/trackers.ts";
 
 const handleSubmit = async (e: SubmitEvent) => {
   e.preventDefault();
@@ -34,23 +35,26 @@ const handleSubmit = async (e: SubmitEvent) => {
       break;
     case "tracker":
       {
-        const habit = Number(formData.get("tracker_habit"));
-        const rawQuantity = Number(formData.get("tracker_quantity"));
-        const rawDescription = String(
-          formData.get("tracker_description"),
-        );
+        const habitId = Number(formData.get("tracker_habit"));
+        const rawQuantity = formData.get("tracker_quantity");
+        const rawDescription = formData.get("tracker_description");
 
-        const quantity = rawQuantity === 0 ? null : rawQuantity;
-        const description = rawDescription === "" ? null : rawDescription;
+        const quantity = !rawQuantity ? null : Number(rawQuantity);
+        const description = !rawDescription ? null : rawDescription
+          .toString()
+          .trim();
 
-        console.log({
-          form: formType,
-          data: {
-            habit,
-            quantity,
-            description,
-          },
-        });
+        const date = new Date().toISOString();
+
+        const data = {
+          habitId,
+          quantity,
+          description,
+          date,
+        };
+
+        await trackersQuery.post(data);
+        await refetchAllTrackers();
       }
       break;
     default:

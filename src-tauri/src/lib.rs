@@ -59,6 +59,8 @@ pub fn run() {
             ledger::investment_lots::sell_lots,
             habit::habits::get_all_habits,
             habit::habits::create_habit,
+            habit::trackers::get_all_trackers,
+            habit::trackers::create_tracker,
             health::health_ping
         ])
         .run(tauri::generate_context!())

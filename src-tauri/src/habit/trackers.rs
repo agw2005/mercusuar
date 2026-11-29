@@ -1,0 +1,73 @@
+use serde::{Deserialize, Serialize};
+use tauri::State;
+
+use crate::db::DbState;
+
+#[derive(Debug, Serialize, sqlx::FromRow)]
+pub struct Tracker {
+    pub id: i64,
+    pub habit_id: i64,
+    pub date: String,
+    pub quantity: Option<f64>,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CreateTrackerInput {
+    pub habit_id: i64,
+    pub date: String,
+    pub quantity: Option<f64>,
+    pub description: Option<String>,
+}
+
+#[tauri::command]
+pub async fn get_all_trackers(state: State<'_, DbState>) -> Result<Vec<Tracker>, String> {
+    sqlx::query_as::<_, Tracker>(
+        "SELECT id, habit_id, date, quantity, description
+         FROM Trackers
+         ORDER BY date ASC",
+    )
+    .fetch_all(&state.pool)
+    .await
+    .map_err(|e| format!("Failed to fetch trackers: {e}"))
+}
+
+#[tauri::command]
+pub async fn create_tracker(
+    state: State<'_, DbState>,
+    data: CreateTrackerInput,
+) -> Result<i64, String> {
+    let stackable: bool = sqlx::query_scalar("SELECT stackable FROM Habits WHERE id = ?")
+        .bind(data.habit_id)
+        .fetch_optional(&state.pool)
+        .await
+        .map_err(|e| format!("Failed to look up habit: {e}"))?
+        .ok_or_else(|| format!("Habit {} does not exist", data.habit_id))?;
+
+    let quantity = match (stackable, data.quantity) {
+        (true, Some(q)) if q.is_finite() && q > 0.0 => Some(q),
+        (true, _) => return Err("Quantity must be greater than 0 for stackable habits".to_string()),
+        (false, _) => None,
+    };
+
+    let description = data
+        .description
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+
+    let result = sqlx::query(
+        "INSERT INTO Trackers (habit_id, date, quantity, description)
+         VALUES (?, ?, ?, ?)",
+    )
+    .bind(data.habit_id)
+    .bind(&data.date)
+    .bind(quantity)
+    .bind(description)
+    .execute(&state.pool)
+    .await
+    .map_err(|e| format!("Failed to create tracker: {e}"))?;
+
+    Ok(result.last_insert_rowid())
+}

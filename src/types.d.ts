@@ -164,3 +164,10 @@ export interface Habits {
   output: number;
   archived: boolean;
 }
+export interface Trackers {
+  id: number;
+  habit_id: number;
+  date: string;
+  quantity: number | null;
+  description: string | null;
+}
