@@ -1,8 +1,10 @@
+import { entriesQuery, refetchEntriesAtMonth } from "../../libs/store/entries";
 import {
   exercisesQuery,
   refetchAllExercises,
 } from "../../libs/store/exercises";
 import { Exercises } from "../../types";
+import { selectedMonthRange } from "./selectedDate";
 
 const handleSubmit = async (e: SubmitEvent) => {
   e.preventDefault();
@@ -58,6 +60,37 @@ const handleSubmit = async (e: SubmitEvent) => {
         await refetchAllExercises();
 
         form.closest("dialog")?.close();
+      }
+      break;
+    case "entry":
+      {
+        const rawDate = formData.get("entry_date");
+        const exercise_id = Number(formData.get("entry_exercise"));
+        const kilograms = Number(formData.get("entry_kilogram")) || null;
+        const abstract_load = Number(formData.get("entry_bar")) || null;
+        const repetitions = Number(formData.get("entry_reps")) || null;
+        const seconds = Number(formData.get("entry_seconds")) || null;
+        const meters = Number(formData.get("entry_meters")) || null;
+        const rpe = Number(formData.get("entry_rpe")) || null;
+
+        const date = !rawDate
+          ? new Date().toISOString()
+          : new Date(rawDate.toString()).toISOString().trim();
+
+        const data = {
+          exercise_id,
+          date,
+          kilograms,
+          abstract_load,
+          repetitions,
+          seconds,
+          meters,
+          rpe,
+        };
+
+        await entriesQuery.post(data);
+        const [start, end] = selectedMonthRange.value;
+        await refetchEntriesAtMonth(start, end);
       }
       break;
     case "weight":
@@ -132,32 +165,6 @@ const handleSubmit = async (e: SubmitEvent) => {
             neck,
             waist,
             bodyFat,
-          },
-        });
-      }
-      break;
-    case "entry":
-      {
-        const fundTypeId = Number(formData.get("investment_fund_type"));
-        const name = String(formData.get("investment_name"));
-        const unit = String(formData.get("investment_unit"));
-        const quantity = Number(formData.get("investment_quantity"));
-        const ask = Number(formData.get("investment_ask"));
-        const bid = Number(formData.get("investment_ask"));
-        const status = true;
-        const lastUpdated = new Date().toISOString();
-
-        console.log({
-          form: formType,
-          data: {
-            fundTypeId,
-            name,
-            unit,
-            quantity,
-            ask,
-            bid,
-            status,
-            lastUpdated,
           },
         });
       }

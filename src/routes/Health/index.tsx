@@ -5,11 +5,19 @@ import handleSubmit from "#view/Health/handleSubmit.ts";
 import Exercises from "#view/Health/Exercises/Exercises.tsx";
 import { useEffect } from "preact/hooks";
 import { refetchAllExercises } from "../../libs/store/exercises";
+import { useSignalEffect } from "@preact/signals";
+import { selectedMonthRange } from "./selectedDate";
+import { refetchEntriesAtMonth } from "../../libs/store/entries";
 
 const Health = () => {
   useEffect(() => {
     refetchAllExercises();
   }, []);
+
+  useSignalEffect(() => {
+    const [start, end] = selectedMonthRange.value;
+    refetchEntriesAtMonth(start, end);
+  });
 
   return (
     <Layout name={`Health`}>
