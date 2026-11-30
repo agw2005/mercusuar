@@ -1,12 +1,29 @@
 import GenericForm from "#/components/GenericForm.tsx";
 import handleSubmit from "#view/Habit/handleSubmit.ts";
-import { ISOToDateTimeInput } from "#/libs/ISOToDateTimeInput.ts";
-import { useSignal } from "@preact/signals";
+import { useComputed, useSignal, useSignalEffect } from "@preact/signals";
 import type { Habits } from "#/types.d.ts";
 import { allHabits } from "#/libs/store/habits.ts";
+import { ISOToDateTimeInput } from "#/libs/ISOToDateTimeInput.ts";
 
 const NewTrackerForm = () => {
   const trackerHabit = useSignal<Habits | null>(null);
+  const trackerDate = useSignal<Date>(new Date());
+  const isDateFrozen = useSignal<boolean>(false);
+
+  const formattedDate = useComputed(() =>
+    ISOToDateTimeInput(trackerDate.value)
+  );
+
+  useSignalEffect(() => {
+    if (isDateFrozen.value) return;
+
+    const intervalId = setInterval(() => {
+      trackerDate.value = new Date(trackerDate.value.getTime() + 1000);
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  });
+
   return (
     <GenericForm
       options={{
@@ -14,6 +31,7 @@ const NewTrackerForm = () => {
         onSubmit: async (...args) => {
           await handleSubmit(...args);
           trackerHabit.value = null;
+          isDateFrozen.value = false;
         },
       }}
     >
@@ -78,7 +96,15 @@ const NewTrackerForm = () => {
           name="tracker_date"
           id="tracker_date_element"
           required
-          defaultValue={ISOToDateTimeInput(new Date())}
+          step="1"
+          value={formattedDate}
+          onInput={(e) => {
+            isDateFrozen.value = true;
+            const raw = e.currentTarget.value;
+            if (raw) {
+              trackerDate.value = new Date(`${raw}Z`);
+            }
+          }}
         />
       </label>
     </GenericForm>

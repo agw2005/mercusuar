@@ -67,7 +67,7 @@ const handleSubmit = async (e: SubmitEvent) => {
         await refetchTrackersAtMonth(start, end);
         await refetchWeeklyHabitTotals();
       }
-      break;
+      return;
     case "edit_tracker":
       {
         const trackerId = Number(formData.get("edit_tracker_id"));

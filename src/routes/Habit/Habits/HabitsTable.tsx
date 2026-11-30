@@ -24,7 +24,7 @@ const HabitsTable = () => {
               <>
                 <th colSpan={3}>This month</th>
                 {isLastSevenDaysInSelectedMonth.value && (
-                  <th rowSpan={2}>7-days Total</th>
+                  <th rowSpan={2}>Last 7-days Total</th>
                 )}
               </>
             )}

@@ -1,5 +1,5 @@
 export const ISOToDateTimeInput = (date: Date) => {
   return date
     .toISOString()
-    .slice(0, 16);
+    .slice(0, 19);
 };
