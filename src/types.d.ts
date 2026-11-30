@@ -189,7 +189,8 @@ interface Exercises {
   id: number;
   active: boolean;
   name: string;
-  archive: boolean;
+  archived: boolean;
+  color: string;
 }
 
 interface Entries {

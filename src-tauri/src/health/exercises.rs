@@ -8,7 +8,8 @@ pub struct Exercise {
     pub id: i64,
     pub active: bool,
     pub name: String,
-    pub archive: bool,
+    pub archived: bool,
+    pub color: String,
 }
 
 #[tauri::command]
@@ -16,7 +17,7 @@ pub async fn get_all_exercises(
     state: State<'_, DbState>,
 ) -> Result<Vec<Exercise>, String> {
     sqlx::query_as::<_, Exercise>(
-        "SELECT id, active, name, archive FROM Exercises",
+        "SELECT id, active, name, archived, color FROM Exercises",
     )
     .fetch_all(&state.pool)
     .await

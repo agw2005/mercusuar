@@ -19,7 +19,7 @@ const Exercises = () => {
                         </thead>
                         <tbody>
                             {allExercises.value
-                                ?.filter((e) => !e.archive)
+                                ?.filter((e) => !e.archived)
                                 .map((e) => {
                                     return (
                                         <tr key={e.id}>
