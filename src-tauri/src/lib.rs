@@ -66,7 +66,8 @@ pub fn run() {
             habit::trackers::create_tracker,
             habit::trackers::update_tracker,
             habit::trackers::delete_tracker,
-            health::health_ping
+            health::exercises::get_all_exercises,
+            health::exercises::create_exercise,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

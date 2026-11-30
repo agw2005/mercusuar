@@ -1,4 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
+import {
+  exercisesQuery,
+  refetchAllExercises,
+} from "../../libs/store/exercises";
 
 const handleSubmit = async (e: SubmitEvent) => {
   e.preventDefault();
@@ -7,6 +11,16 @@ const handleSubmit = async (e: SubmitEvent) => {
   const formType = form.dataset.formType;
 
   switch (formType) {
+    case "exercise":
+      {
+        const name = (formData.get("exercise_name") ?? "")
+          .toString()
+          .trim();
+
+        exercisesQuery.post(name);
+        refetchAllExercises();
+      }
+      break;
     case "weight":
       {
         const rawDate = String(formData.get("weight_date"));
@@ -79,20 +93,6 @@ const handleSubmit = async (e: SubmitEvent) => {
             neck,
             waist,
             bodyFat,
-          },
-        });
-      }
-      break;
-    case "exercise":
-      {
-        const name = String(formData.get("exercise_name"));
-
-        console.log({
-          form: formType,
-          data: {
-            active: true,
-            name,
-            archive: false,
           },
         });
       }

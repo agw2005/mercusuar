@@ -1,0 +1,20 @@
+import { signal } from "@preact/signals";
+import { Exercises } from "../../types";
+import { invoke } from "@tauri-apps/api/core";
+
+export const allExercises = signal<Exercises[] | null>(null);
+
+export const refetchAllExercises = async () => {
+    try {
+        allExercises.value = await exercisesQuery.get.all();
+    } catch (error) {
+        console.error("Failed to fetch all exercises:", error);
+    }
+};
+
+export const exercisesQuery = {
+    get: {
+        all: () => invoke<Exercises[]>("get_all_exercises"),
+    },
+    post: (name: string) => invoke<number>("create_exercise", { name }),
+};

@@ -1,11 +1,19 @@
 import GenericForm from "#/components/GenericForm.tsx";
-import { placeholder } from "#/libs/placeholder.ts";
 import Layout from "#/components/Layout.tsx";
-import handleSubmit from "./handleSubmit.ts";
+import Entries from "#view/Health/Entries/Entries.tsx";
+import handleSubmit from "#view/Health/handleSubmit.ts";
+import Exercises from "#view/Health/Exercises/Exercises.tsx";
+import { useEffect } from "preact/hooks";
+import { refetchAllExercises } from "../../libs/store/exercises";
 
 const Health = () => {
+  useEffect(() => {
+    refetchAllExercises();
+  }, []);
+
   return (
     <Layout name={`Health`}>
+      <Entries />
       <section>
         <h2>Weights</h2>
         <GenericForm
@@ -168,117 +176,7 @@ const Health = () => {
           </label>
         </GenericForm>
       </section>
-      <section>
-        <h2>Exercises</h2>
-        <GenericForm
-          options={{
-            formName: `exercise`,
-            onSubmit: handleSubmit,
-          }}
-        >
-          <label htmlFor="exercise_name_element">
-            Name
-            <input
-              required
-              type="text"
-              name="exercise_name"
-              id="exercise_name_element"
-            />
-          </label>
-        </GenericForm>
-      </section>
-      <section>
-        <h2>Entries</h2>
-        <GenericForm
-          options={{
-            formName: `entry`,
-            onSubmit: handleSubmit,
-          }}
-        >
-          <label htmlFor="entry_date_element">
-            Date
-            <input
-              required
-              type="datetime-local"
-              name="entry_date"
-              id="entry_date_element"
-            />
-          </label>
-          <label htmlFor="entry_exercise_element">
-            Exercise
-            <select
-              name="entry_exercise"
-              id="entry_exercise_element"
-            >
-              {placeholder.exercises.map((exercise, i) => (
-                <option key={i} value={i}>
-                  {exercise}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label htmlFor="entry_kilogram_element">
-            Kilogram
-            <input
-              required
-              type="number"
-              step="any"
-              min={0}
-              defaultValue={0}
-              name="entry_kilogram"
-              id="entry_kilogram_element"
-            />
-          </label>
-          <label htmlFor="entry_pound_element">
-            Pound
-            <input
-              required
-              type="number"
-              step="any"
-              min={0}
-              defaultValue={0}
-              name="entry_pound"
-              id="entry_pound_element"
-            />
-          </label>
-          <label htmlFor="entry_bar_element">
-            Bar
-            <input
-              required
-              type="number"
-              step="any"
-              min={0}
-              defaultValue={0}
-              name="entry_bar"
-              id="entry_bar_element"
-            />
-          </label>
-          <label htmlFor="entry_seconds_element">
-            Seconds
-            <input
-              required
-              type="number"
-              step="any"
-              min={0}
-              defaultValue={0}
-              name="entry_seconds"
-              id="entry_seconds_element"
-            />
-          </label>
-          <label htmlFor="entry_rpe_element">
-            RPE
-            <input
-              required
-              type="number"
-              step={0.1}
-              min={0.0}
-              defaultValue={0}
-              name="entry_rpe"
-              id="entry_rpe_element"
-            />
-          </label>
-        </GenericForm>
-      </section>
+      <Exercises />
     </Layout>
   );
 };

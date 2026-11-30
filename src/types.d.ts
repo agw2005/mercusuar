@@ -172,6 +172,8 @@ export interface Trackers {
   description: string | null;
 }
 
+// Custom types for Habits
+
 interface TrackerRow {
   id: number;
   date: string;
@@ -180,4 +182,54 @@ interface TrackerRow {
   rowYield: number;
   credit: number;
   description: string | null;
+}
+
+// Health
+interface Exercises {
+  id: number;
+  active: boolean;
+  name: string;
+  archive: boolean;
+}
+
+interface Entries {
+  id: number;
+  exercise_id: number;
+  date: string;
+  kilograms: number | null;
+  abstract_load: number | null;
+  repetitions: number | null;
+  seconds: number | null;
+  meters: number | null;
+  rpe: number | null;
+}
+
+interface Sleeps {
+  id: number;
+  start: string;
+  end: string;
+}
+
+interface Targets {
+  id: number;
+  date: string;
+  weight: number;
+}
+
+interface Progress {
+  id: number;
+  date: string;
+  age: number;
+  height: number;
+  weight: number;
+  neck: number;
+  waist: number;
+  body_fat: number;
+}
+
+interface Targets {
+  id: number;
+  date: string;
+  weight: number;
+  body_fat: number;
 }
