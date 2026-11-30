@@ -45,8 +45,8 @@ const EditModal = ({ modalRef, onClose, trackerId }: EditModalProps) => {
         <form
           key={tracker.value.id}
           data-form-type="edit_tracker"
-          onSubmit={(...e) => {
-            handleSubmit(...e);
+          onSubmit={async (...e) => {
+            await handleSubmit(...e);
             modalRef.current?.close();
           }}
           ref={form}

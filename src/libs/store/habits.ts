@@ -24,4 +24,10 @@ export const habitsQuery = {
     quantity: number | null;
     output: number;
   }) => invoke<number>("create_habit", { data }),
+  patch: (data: {
+    id: number;
+    name: string;
+    output: number;
+  }) => invoke<void>("update_habit", { data }),
+  delete: (id: number) => invoke<void>("delete_habit", { id }),
 };

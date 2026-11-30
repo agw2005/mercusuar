@@ -142,6 +142,44 @@ const handleSubmit = async (e: SubmitEvent) => {
       }
       form.closest("dialog")?.close();
       break;
+    case "edit_habit":
+      {
+        const id = Number(formData.get("edit_habit_id"));
+        const action = String(formData.get("edit_habit_action"));
+
+        if (action === "delete") {
+          await habitsQuery.delete(id);
+          await refetchAllHabits();
+          form.closest("dialog")?.close();
+          break;
+        }
+
+        if (action !== "save") {
+          form.closest("dialog")?.close();
+          break;
+        }
+
+        const oldName = String(formData.get("edit_habit_initial_name")).trim();
+        const oldWeight = Number(formData.get("edit_habit_initial_output"));
+        const newName = String(formData.get("edit_habit_new_name") ?? "")
+          .trim();
+        const newWeight = Number(formData.get("edit_habit_new_output"));
+
+        const hasChanges = newName !== oldName ||
+          newWeight !== oldWeight;
+
+        if (hasChanges) {
+          await habitsQuery.patch({
+            id,
+            name: newName,
+            output: newWeight,
+          });
+
+          await refetchAllHabits();
+        }
+      }
+      form.closest("dialog")?.close();
+      break;
     default:
       console.error("No form of that name exists.");
   }

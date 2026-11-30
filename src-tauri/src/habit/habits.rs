@@ -25,6 +25,13 @@ pub struct CreateHabitInput {
     pub output: f64,
 }
 
+#[derive(Debug, Deserialize)]
+pub struct UpdateHabitInput {
+    pub id: i64,
+    pub name: String,
+    pub output: f64,
+}
+
 #[tauri::command]
 pub async fn get_all_habits(state: State<'_, DbState>) -> Result<Vec<Habit>, String> {
     sqlx::query_as::<_, Habit>(
@@ -92,4 +99,61 @@ pub async fn create_habit(
     .map_err(|e| format!("Failed to create habit: {e}"))?;
 
     Ok(result.last_insert_rowid())
+}
+
+#[tauri::command]
+pub async fn update_habit(
+    state: State<'_, DbState>,
+    data: UpdateHabitInput,
+) -> Result<(), String> {
+    let name = data.name.trim();
+    if name.is_empty() {
+        return Err("Habit name cannot be empty".to_string());
+    }
+
+    if !data.output.is_finite() || data.output == 0.0 {
+        return Err("Habit output must be a non-zero finite number".to_string());
+    }
+
+    let result = sqlx::query(
+        "UPDATE Habits
+         SET name = ?, output = ?
+         WHERE id = ?",
+    )
+    .bind(name)
+    .bind(data.output)
+    .bind(data.id)
+    .execute(&state.pool)
+    .await
+    .map_err(|e| format!("Failed to update habit: {e}"))?;
+
+    if result.rows_affected() == 0 {
+        return Err(format!("Habit {} does not exist", data.id));
+    }
+
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn delete_habit(
+    state: State<'_, DbState>,
+    id: i64,
+) -> Result<(), String> {
+    let exists: Option<i64> = sqlx::query_scalar("SELECT 1 FROM Habits WHERE id = ?")
+        .bind(id)
+        .fetch_optional(&state.pool)
+        .await
+        .map_err(|e| format!("Failed to look up habit: {e}"))?;
+
+    if exists.is_none() {
+        return Err(format!("Habit {} does not exist", id));
+    }
+
+    sqlx::query("DELETE FROM Habits WHERE id = ?")
+        .bind(id)
+        .execute(&state.pool)
+        .await
+        .map_err(|e| format!("Failed to delete habit: {e}"))?;
+
+    Ok(())
 }
