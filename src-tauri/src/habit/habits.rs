@@ -54,15 +54,8 @@ pub async fn create_habit(
         return Err("Habit name cannot be empty".to_string());
     }
 
-    if !data.output.is_finite() || data.output == 0.0 {
-        return Err("Habit output must be a non-zero finite number".to_string());
-    }
-
-    if data.positive && data.output < 0.0 {
-        return Err("Positive habits must have a positive output".to_string());
-    }
-    if !data.positive && data.output > 0.0 {
-        return Err("Negative habits must have a negative output".to_string());
+    if !data.output.is_finite() || data.output <= 0.0 {
+        return Err("Habit output must be a positive finite number".to_string());
     }
 
     let (metric, quantity) = if data.stackable {
@@ -111,8 +104,8 @@ pub async fn update_habit(
         return Err("Habit name cannot be empty".to_string());
     }
 
-    if !data.output.is_finite() || data.output == 0.0 {
-        return Err("Habit output must be a non-zero finite number".to_string());
+    if !data.output.is_finite() || data.output <= 0.0 {
+        return Err("Habit output must be a positive finite number".to_string());
     }
 
     let result = sqlx::query(

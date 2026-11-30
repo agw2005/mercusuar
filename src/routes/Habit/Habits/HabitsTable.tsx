@@ -59,7 +59,7 @@ const HabitsTable = () => {
                     </button>
                     {h.stackable ? `(${h.quantity} ${h.metric})` : ``} {h.name}
                   </td>
-                  <td>{h.output}</td>
+                  <td>{h.output * (h.positive ? 1 : -1)}</td>
                   {trackerRows.value.length > 0 && (
                     <>
                       <td>

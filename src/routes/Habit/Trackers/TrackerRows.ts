@@ -16,11 +16,13 @@ export const trackerRows = computed<TrackerRow[]>(() => {
   return trackersAtMonth.value.map((t) => {
     const habit = habitMap.get(t.habit_id);
 
-    const rowYield = habit
+    const sign = habit?.positive ? 1 : -1;
+    const magnitude = habit
       ? habit.stackable
         ? ((t.quantity ?? 0) / (habit.quantity ?? 1)) * habit.output
         : habit.output
       : 0;
+    const rowYield = magnitude * sign;
 
     runningCredit += rowYield;
 

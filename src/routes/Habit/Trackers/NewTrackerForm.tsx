@@ -59,7 +59,6 @@ const NewTrackerForm = () => {
             required
             step="any"
             min={0.001}
-            max={Number.MAX_SAFE_INTEGER}
           />
         </label>
       )}

@@ -1,12 +1,9 @@
 import { useSignal } from "@preact/signals";
 import GenericForm from "#/components/GenericForm.tsx";
 import handleSubmit from "#view/Habit/handleSubmit.ts";
-import { useRef } from "preact/hooks";
 
 const NewHabitForm = () => {
   const stackable = useSignal(false);
-  const goodHabit = useSignal(true);
-  const outputRef = useRef<HTMLInputElement>(null);
 
   return (
     <GenericForm
@@ -15,7 +12,6 @@ const NewHabitForm = () => {
         onSubmit: async (...args) => {
           await handleSubmit(...args);
           stackable.value = false;
-          goodHabit.value = true;
         },
       }}
     >
@@ -34,17 +30,11 @@ const NewHabitForm = () => {
         <select
           name="habit_positive"
           id="habit_positive_element"
-          onChange={(e) => {
-            if (outputRef.current) {
-              outputRef.current.value = "";
-            }
-            goodHabit.value = Boolean(e.currentTarget.value);
-          }}
         >
-          <option value="a" selected={goodHabit.value}>
+          <option value="a">
             Yes
           </option>
-          <option value="" selected={!goodHabit.value}>No</option>
+          <option value="">No</option>
         </select>
       </label>
 
@@ -92,13 +82,11 @@ const NewHabitForm = () => {
       )}
 
       <label htmlFor="habit_output_element">
-        Output
+        Weight
         <input
-          ref={outputRef}
           type="number"
           step="any"
-          min={goodHabit.value ? 0.001 : Number.MIN_SAFE_INTEGER}
-          max={goodHabit.value ? Number.MAX_SAFE_INTEGER : -0.001}
+          min={0.001}
           name="habit_output"
           id="habit_output_element"
           required
