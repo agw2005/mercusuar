@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-const handleSubmit = (e: SubmitEvent) => {
+const handleSubmit = async (e: SubmitEvent) => {
   e.preventDefault();
   const form = e.currentTarget as HTMLFormElement;
   const formData = new FormData(form);

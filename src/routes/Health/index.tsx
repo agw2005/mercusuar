@@ -13,7 +13,7 @@ const Health = () => {
         >
           <label htmlFor="weight_date_element">
             <input
-              type="date"
+              type="month"
               name="weight_date"
               id="weight_date_element"
             />
@@ -38,6 +38,7 @@ const Health = () => {
             <input
               required
               type="datetime-local"
+              step="1"
               name="sleep_start"
               id="sleep_start_element"
             />
@@ -47,6 +48,7 @@ const Health = () => {
             <input
               required
               type="datetime-local"
+              step="1"
               name="sleep_end"
               id="sleep_end_element"
             />
