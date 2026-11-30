@@ -171,3 +171,13 @@ export interface Trackers {
   quantity: number | null;
   description: string | null;
 }
+
+interface TrackerRow {
+  id: number;
+  date: string;
+  action: string;
+  quantity: number | null;
+  rowYield: number;
+  credit: number;
+  description: string | null;
+}

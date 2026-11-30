@@ -29,6 +29,15 @@ struct HabitTotalRow {
     total: f64,
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateTrackerInput {
+    pub id: i64,
+    pub habit_id: i64,
+    pub quantity: Option<f64>,
+    pub description: Option<String>,
+}
+
 #[tauri::command]
 pub async fn get_trackers_at_month(
     state: State<'_, DbState>,
@@ -106,4 +115,66 @@ pub async fn create_tracker(
     .map_err(|e| format!("Failed to create tracker: {e}"))?;
 
     Ok(result.last_insert_rowid())
+}
+
+#[tauri::command]
+pub async fn update_tracker(
+    state: State<'_, DbState>,
+    data: UpdateTrackerInput,
+) -> Result<(), String> {
+    let stackable: bool = sqlx::query_scalar("SELECT stackable FROM Habits WHERE id = ?")
+        .bind(data.habit_id)
+        .fetch_optional(&state.pool)
+        .await
+        .map_err(|e| format!("Failed to look up habit: {e}"))?
+        .ok_or_else(|| format!("Habit {} does not exist", data.habit_id))?;
+
+    let quantity = match (stackable, data.quantity) {
+        (true, Some(q)) if q.is_finite() && q > 0.0 => Some(q),
+        (true, _) => return Err("Quantity must be greater than 0 for stackable habits".to_string()),
+        (false, _) => None,
+    };
+
+    let description = data
+        .description
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+
+    let result = sqlx::query(
+        "UPDATE Trackers
+         SET habit_id = ?, quantity = ?, description = ?
+         WHERE id = ?",
+    )
+    .bind(data.habit_id)
+    .bind(quantity)
+    .bind(description)
+    .bind(data.id)
+    .execute(&state.pool)
+    .await
+    .map_err(|e| format!("Failed to update tracker: {e}"))?;
+
+    if result.rows_affected() == 0 {
+        return Err(format!("Tracker {} does not exist", data.id));
+    }
+
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn delete_tracker(
+    state: State<'_, DbState>,
+    id: i64,
+) -> Result<(), String> {
+    let result = sqlx::query("DELETE FROM Trackers WHERE id = ?")
+        .bind(id)
+        .execute(&state.pool)
+        .await
+        .map_err(|e| format!("Failed to delete tracker: {e}"))?;
+
+    if result.rows_affected() == 0 {
+        return Err(format!("Tracker {} does not exist", id));
+    }
+
+    Ok(())
 }

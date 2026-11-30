@@ -62,6 +62,8 @@ pub fn run() {
             habit::trackers::get_trackers_at_month,
             habit::trackers::get_weekly_habit_totals,
             habit::trackers::create_tracker,
+            habit::trackers::update_tracker,
+            habit::trackers::delete_tracker,
             health::health_ping
         ])
         .run(tauri::generate_context!())

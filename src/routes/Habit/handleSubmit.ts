@@ -1,15 +1,19 @@
-import { habitsQuery, refetchAllHabits } from "#/libs/store/habits.ts";
+import {
+  allHabits,
+  habitsQuery,
+  refetchAllHabits,
+} from "#/libs/store/habits.ts";
 import {
   refetchTrackersAtMonth,
   refetchWeeklyHabitTotals,
   trackersQuery,
 } from "#/libs/store/trackers.ts";
-import { selectedMonthRange } from "./selectedDate";
+import { selectedMonthRange } from "#view/Habit/selectedDate.ts";
 
 const handleSubmit = async (e: SubmitEvent) => {
   e.preventDefault();
   const form = e.currentTarget as HTMLFormElement;
-  const formData = new FormData(form);
+  const formData = new FormData(form, e.submitter);
   const formType = form.dataset.formType;
 
   switch (formType) {
@@ -63,6 +67,80 @@ const handleSubmit = async (e: SubmitEvent) => {
         await refetchTrackersAtMonth(start, end);
         await refetchWeeklyHabitTotals();
       }
+      break;
+    case "edit_tracker":
+      {
+        const trackerId = Number(formData.get("edit_tracker_id"));
+        const action = formData.get("edit_tracker_action");
+
+        if (action === "delete") {
+          await trackersQuery.delete(trackerId);
+
+          const [start, end] = selectedMonthRange.value;
+          await refetchTrackersAtMonth(start, end);
+          await refetchWeeklyHabitTotals();
+
+          form.closest("dialog")?.close();
+          break;
+        }
+
+        if (action !== "save") {
+          form.closest("dialog")?.close();
+          break;
+        }
+
+        const rawOldDescription = formData.get(
+          "edit_tracker_initial_description",
+        );
+        const oldHabitId = Number(
+          formData.get("edit_tracker_initial_habit_id"),
+        );
+        const rawOldQuantity = formData.get("edit_tracker_initial_quantity");
+
+        const oldDescription = !rawOldDescription ? null : rawOldDescription
+          .toString()
+          .trim() || null;
+        const oldHabitIsStackable = allHabits.value
+          .find((h) => h.id === oldHabitId)
+          ?.stackable ?? false;
+        const oldQuantity = !oldHabitIsStackable
+          ? null
+          : Number(rawOldQuantity);
+
+        const rawNewDescription = formData.get("edit_tracker_description");
+        const newHabitId = Number(formData.get("edit_tracker_habit_id"));
+        const rawNewQuantity = formData.get("edit_tracker_quantity");
+
+        const newDescription = !rawNewDescription ? null : rawNewDescription
+          .toString()
+          .trim() || null;
+        const newHabitIsStackable = allHabits.value
+          .find((h) => h.id === newHabitId)
+          ?.stackable ?? false;
+        const newQuantity = !newHabitIsStackable
+          ? null
+          : Number(rawNewQuantity);
+
+        const hasChanges = newDescription !== oldDescription ||
+          newHabitId !== oldHabitId ||
+          newQuantity !== oldQuantity;
+
+        if (hasChanges) {
+          const data = {
+            id: trackerId,
+            habitId: newHabitId,
+            quantity: newQuantity,
+            description: newDescription,
+          };
+
+          await trackersQuery.patch(data);
+
+          const [start, end] = selectedMonthRange.value;
+          await refetchTrackersAtMonth(start, end);
+          await refetchWeeklyHabitTotals();
+        }
+      }
+      form.closest("dialog")?.close();
       break;
     default:
       console.error("No form of that name exists.");
