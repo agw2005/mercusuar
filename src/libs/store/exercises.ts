@@ -18,6 +18,8 @@ export const exercisesQuery = {
     },
     patch: {
         flip_active: (id: number) => invoke<number>("flip_active", { id }),
+        info: (data: Partial<Pick<Exercises, "id" | "name" | "color">>) =>
+            invoke<number>("modify_exercise", { data }),
     },
     post: (name: string) => invoke<number>("create_exercise", { name }),
 };

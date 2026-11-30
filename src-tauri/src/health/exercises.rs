@@ -1,4 +1,4 @@
-use serde::{Serialize};
+use serde::{Deserialize, Serialize};
 use tauri::State;
 
 use crate::db::DbState;
@@ -10,6 +10,13 @@ pub struct Exercise {
     pub name: String,
     pub archived: bool,
     pub color: String,
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub struct UpdateExercise {
+    pub id: i64,
+    pub name: Option<String>,
+    pub color: Option<String>,
 }
 
 #[tauri::command]
@@ -57,6 +64,39 @@ pub async fn flip_active(
     .execute(&state.pool)
     .await
     .map_err(|e| format!("Failed to flip active: {e}"))?;
+
+    Ok(result.rows_affected())
+}
+
+#[tauri::command]
+pub async fn modify_exercise(
+    state: State<'_, DbState>,
+    data: UpdateExercise,
+) -> Result<u64, String> {
+    let name_trimmed = data
+        .name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+
+    let color_trimmed = data
+        .color
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+
+    let result = sqlx::query(
+        "UPDATE Exercises
+         SET name = COALESCE(?, name),
+             color = COALESCE(?, color)
+         WHERE id = ?",
+    )
+    .bind(name_trimmed)
+    .bind(color_trimmed)
+    .bind(data.id)
+    .execute(&state.pool)
+    .await
+    .map_err(|e| format!("Failed to modify exercise: {e}"))?;
 
     Ok(result.rows_affected())
 }

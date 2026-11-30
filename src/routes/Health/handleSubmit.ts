@@ -1,8 +1,8 @@
-import { invoke } from "@tauri-apps/api/core";
 import {
   exercisesQuery,
   refetchAllExercises,
 } from "../../libs/store/exercises";
+import { Exercises } from "../../types";
 
 const handleSubmit = async (e: SubmitEvent) => {
   e.preventDefault();
@@ -19,6 +19,35 @@ const handleSubmit = async (e: SubmitEvent) => {
 
         exercisesQuery.post(name);
         refetchAllExercises();
+      }
+      break;
+    case "edit_exercise":
+      {
+        const id = Number(formData.get("edit_exercise_id"));
+
+        const oldName = (formData.get("edit_exercise_initial_name") ?? "")
+          .toString()
+          .trim();
+        const newName = (formData.get("edit_exercise_new_name") ?? "")
+          .toString()
+          .trim();
+
+        const oldColor = (formData.get("edit_exercise_initial_color") ?? "")
+          .toString()
+          .trim();
+        const newColor = (formData.get("edit_exercise_new_color") ?? "")
+          .toString()
+          .trim();
+
+        const updates: Partial<Pick<Exercises, "name" | "color">> = {};
+
+        if (oldName !== newName) updates.name = newName;
+        if (oldColor !== newColor) updates.color = newColor;
+
+        await exercisesQuery.patch.info({ id, ...updates });
+        await refetchAllExercises();
+
+        form.closest("dialog")?.close();
       }
       break;
     case "weight":
@@ -127,7 +156,6 @@ const handleSubmit = async (e: SubmitEvent) => {
       console.error("No form of that name exists.");
   }
 
-  invoke("health_ping");
   form.reset();
 };
 

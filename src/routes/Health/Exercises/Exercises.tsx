@@ -2,8 +2,15 @@ import GenericForm from "#/components/GenericForm.tsx";
 import handleSubmit from "#view/Health/handleSubmit.ts";
 import { allExercises } from "#/libs/store/exercises.ts";
 import { flipActive } from "./flipActive";
+import { useRef } from "preact/hooks";
+import { useSignal } from "@preact/signals";
+import type { Exercises } from "../../../types";
+import EditModal from "./EditModal";
 
 const Exercises = () => {
+    const modal = useRef<HTMLDialogElement>(null);
+    const modalExercise = useSignal<Exercises | null>(null);
+
     return (
         <section>
             <h2>Exercises</h2>
@@ -34,7 +41,19 @@ const Exercises = () => {
                                                         : "Inactive"}
                                                 </button>
                                             </td>
-                                            <td>{e.name}</td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        modalExercise.value = e;
+                                                        modal.current
+                                                            ?.showModal();
+                                                    }}
+                                                >
+                                                    &#9998;
+                                                </button>
+                                                {e.name}
+                                            </td>
                                         </tr>
                                     );
                                 })}
@@ -59,6 +78,8 @@ const Exercises = () => {
                     />
                 </label>
             </GenericForm>
+
+            <EditModal modalRef={modal} exercise={modalExercise} />
         </section>
     );
 };
