@@ -7,7 +7,7 @@ import { Exercises } from "../../types";
 const handleSubmit = async (e: SubmitEvent) => {
   e.preventDefault();
   const form = e.currentTarget as HTMLFormElement;
-  const formData = new FormData(form);
+  const formData = new FormData(form, e.submitter);
   const formType = form.dataset.formType;
 
   switch (formType) {
@@ -24,6 +24,16 @@ const handleSubmit = async (e: SubmitEvent) => {
     case "edit_exercise":
       {
         const id = Number(formData.get("edit_exercise_id"));
+        const action = formData.get("edit_exercise_action");
+
+        if (action === "delete") {
+          await exercisesQuery.delete(id);
+          await refetchAllExercises();
+          form.closest("dialog")?.close();
+          break;
+        }
+
+        if (action !== "save") break;
 
         const oldName = (formData.get("edit_exercise_initial_name") ?? "")
           .toString()

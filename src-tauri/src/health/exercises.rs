@@ -100,3 +100,20 @@ pub async fn modify_exercise(
 
     Ok(result.rows_affected())
 }
+
+#[tauri::command]
+pub async fn delete_exercise(
+    state: State<'_, DbState>,
+    id: i64,
+) -> Result<u64, String> {
+    let result = sqlx::query(
+        "DELETE FROM Exercises
+         WHERE id = (?)",
+    )
+    .bind(id)
+    .execute(&state.pool)
+    .await
+    .map_err(|e| format!("Failed to delete exercise: {e}"))?;
+
+    Ok(result.rows_affected())
+}

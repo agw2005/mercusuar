@@ -22,4 +22,5 @@ export const exercisesQuery = {
             invoke<number>("modify_exercise", { data }),
     },
     post: (name: string) => invoke<number>("create_exercise", { name }),
+    delete: (id: number) => invoke<number>("delete_exercise", { id }),
 };

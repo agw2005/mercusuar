@@ -70,6 +70,7 @@ pub fn run() {
             health::exercises::create_exercise,
             health::exercises::flip_active,
             health::exercises::modify_exercise,
+            health::exercises::delete_exercise,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
