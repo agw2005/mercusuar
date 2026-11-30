@@ -53,7 +53,7 @@ const handleSubmit = async (e: SubmitEvent) => {
         const description = !rawDescription ? null : rawDescription
           .toString()
           .trim();
-        const date = !rawDate ? String(rawDate) : new Date().toISOString();
+        const date = !rawDate ? new Date().toISOString() : String(rawDate);
 
         const data = {
           habitId,
