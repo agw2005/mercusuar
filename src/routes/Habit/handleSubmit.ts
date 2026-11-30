@@ -41,7 +41,7 @@ const handleSubmit = async (e: SubmitEvent) => {
         await habitsQuery.post(data);
         await refetchAllHabits();
       }
-      break;
+      return;
     case "tracker":
       {
         const habitId = Number(formData.get("tracker_habit"));

@@ -30,7 +30,6 @@ const NewTrackerForm = () => {
         formName: "tracker",
         onSubmit: async (...args) => {
           await handleSubmit(...args);
-          trackerHabit.value = null;
           isDateFrozen.value = false;
         },
       }}
