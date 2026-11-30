@@ -7,6 +7,7 @@ import { useRef } from "preact/hooks";
 import type { Habits } from "#/types.d.ts";
 import { useSignal } from "@preact/signals";
 import EditModal from "#view/Habit/Habits/EditModal.tsx";
+import { isLastSevenDaysInSelectedMonth } from "../selectedDate";
 
 const HabitsTable = () => {
   const modal = useRef<HTMLDialogElement>(null);
@@ -22,7 +23,9 @@ const HabitsTable = () => {
             {trackerRows.value.length > 0 && (
               <>
                 <th colSpan={3}>This month</th>
-                <th rowSpan={2}>7-days Total</th>
+                {isLastSevenDaysInSelectedMonth.value && (
+                  <th rowSpan={2}>7-days Total</th>
+                )}
               </>
             )}
           </tr>
@@ -89,13 +92,15 @@ const HabitsTable = () => {
                           2,
                         )}
                       </td>
-                      <td>
-                        {maxDecimal(
-                          weeklyHabitTotals.value[h.id] ??
-                            0,
-                          2,
-                        )}
-                      </td>
+                      {isLastSevenDaysInSelectedMonth.value && (
+                        <td>
+                          {maxDecimal(
+                            weeklyHabitTotals.value[h.id] ??
+                              0,
+                            2,
+                          )}
+                        </td>
+                      )}
                     </>
                   )}
                 </tr>
