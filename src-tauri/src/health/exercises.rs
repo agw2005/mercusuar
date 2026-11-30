@@ -41,3 +41,21 @@ pub async fn create_exercise(
 
     Ok(result.last_insert_rowid())
 }
+
+#[tauri::command]
+pub async fn flip_active(
+    state: State<'_, DbState>,
+    id: i64,
+) -> Result<u64, String> {
+    let result = sqlx::query(
+        "UPDATE Exercises
+         SET active = NOT ACTIVE
+         WHERE id = ?",
+    )
+    .bind(id)
+    .execute(&state.pool)
+    .await
+    .map_err(|e| format!("Failed to flip active: {e}"))?;
+
+    Ok(result.rows_affected())
+}

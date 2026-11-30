@@ -1,6 +1,7 @@
 import GenericForm from "#/components/GenericForm.tsx";
 import handleSubmit from "#view/Health/handleSubmit.ts";
 import { allExercises } from "#/libs/store/exercises.ts";
+import { flipActive } from "./flipActive";
 
 const Exercises = () => {
     return (
@@ -23,7 +24,11 @@ const Exercises = () => {
                                     return (
                                         <tr key={e.id}>
                                             <td>
-                                                <button type="button">
+                                                <button
+                                                    type="submit"
+                                                    onClick={() =>
+                                                        flipActive(e.id)}
+                                                >
                                                     {e.active
                                                         ? "Active"
                                                         : "Inactive"}

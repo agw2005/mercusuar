@@ -16,5 +16,8 @@ export const exercisesQuery = {
     get: {
         all: () => invoke<Exercises[]>("get_all_exercises"),
     },
+    patch: {
+        flip_active: (id: number) => invoke<number>("flip_active", { id }),
+    },
     post: (name: string) => invoke<number>("create_exercise", { name }),
 };
